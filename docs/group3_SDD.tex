@@ -1,0 +1,282 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.2}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+% Group 3 -- final submission filename: group3_SDD.tex.
+\newcommand{\team}{Group 3 -- Expense Tracker Team}
+\newcommand{\project}{Expense Tracker}
+\definecolor{designblue}{HTML}{E9F0F8}
+
+\begin{document}
+
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+{\Large California State University, Los Angeles\par}
+\vspace{0.5cm}
+{\large CS 3338 -- Lab Assignment 14\par}
+\vfill
+{\Huge\bfseries Software Design Document\par}
+\vspace{0.6cm}
+{\LARGE \project\par}
+\vspace{0.5cm}
+{\large Version 1.0 -- Snapshot 1\par}
+\vfill
+{\large \team\par}
+{\large Cindy Valdez, Ernes Glenn, Jianhao Huang, and Luis Reyes\par}
+{\large December 10, 2026\par}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+\renewcommand{\contentsname}{Table of Contents}
+\tableofcontents
+\clearpage
+
+\section{Version Description}
+\begin{tabularx}{\linewidth}{@{}p{0.8in}Y p{1.2in}@{}}
+\toprule
+\textbf{Version} & \textbf{Description} & \textbf{Date Added} \\
+\midrule
+1.0 & Initial Snapshot 1 design aligned with the Group 3 SRS, including architecture, workflow, user interface, and database design. & Dec. 10, 2026 \\
+\bottomrule
+\end{tabularx}
+
+\section{Introduction}
+\subsection{Purpose of the Document}
+This Software Design Document (SDD) describes the proposed design of the Expense Tracker application for Snapshot 1. It explains how the user interface, server, and database work together to satisfy the project's Software Requirements Specification (SRS). It also serves as a reference for implementing and testing the application.
+
+\subsection{Intended Audience}
+This document is intended for the development team, testers, project stakeholders, and course instructor. Developers can use it as a guide for implementing the system. Testers can use the workflows and validation rules to identify expected behavior.
+
+\subsection{Overview of the System}
+Expense Tracker is a proposed web-based application designed for people who need to track bills and other expenses, know how much they owe, and see when payments are due. Users can add, edit, and delete expense records, sort their list alphabetically, by due date, or by priority, and view the amount due for the current month or current year. Each expense records its name, price, outstanding amount, due date, optional website or phone number, and notes.
+
+Snapshot 1 focuses on manually entered expense information and payment due dates. The group SRS does not yet identify a software stack or database. For the proposed design, this document selects Python Flask, browser-based HTML forms, and SQLite as implementation options to be confirmed by the team; payment processing and automated imports are not specified in the SRS.
+
+\clearpage
+\section{System Architecture}
+\subsection{System Components}
+The system follows a three-layer client-server architecture. The presentation layer provides the user interface, the application layer handles requests and business logic, and the data layer stores user and expense records.
+
+\begin{center}
+\begin{tikzpicture}[
+  layer/.style={draw,fill=designblue,rounded corners,
+    minimum height=0.62in,text width=1.65in,align=center,font=\small},
+  arrow/.style={<->,>=Stealth,thick},
+  node distance=0.45in
+]
+\node[layer] (client) {Client side\\Web browser\\HTML and CSS};
+\node[layer,right=of client] (server) {Server side\\Python / Flask\\Routes and logic};
+\node[layer,right=of server] (db) {Data layer\\SQLite\\Users and expenses};
+\draw[arrow] (client) -- node[above,font=\scriptsize]{HTTP} (server);
+\draw[arrow] (server) -- node[above,font=\scriptsize]{SQL} (db);
+\end{tikzpicture}
+
+\small Figure 1. Proposed architecture of Expense Tracker.
+\end{center}
+
+\begin{tabularx}{\linewidth}{@{}p{1.35in}Y@{}}
+\toprule
+\textbf{Component} & \textbf{Responsibility} \\
+\midrule
+Client side & Displays the welcome screen, login and password recovery, expense list, sorting and total filters, expense forms, and validation messages. \\
+Server side & Flask receives HTTP requests, authenticates users, validates input, handles expense operations, and calculates outstanding totals. \\
+Database & SQLite stores permanent account and expense records. The server uses parameterized SQL queries to read and modify the database. \\
+Authentication & Proposed: store salted password hashes, establish an authenticated session, and restrict expense access to its owner. Password recovery requires a verified email delivery mechanism. \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Proposed Application Routes}
+\begin{tabularx}{\linewidth}{@{}p{1.8in}p{1.05in}Y@{}}
+\toprule
+\textbf{Route} & \textbf{Method} & \textbf{Purpose} \\
+\midrule
+\texttt{/} & GET & Display welcome screen and available options. \\
+\texttt{/login} & GET, POST & Display login form and verify credentials. \\
+\texttt{/forgot-password} & GET, POST & Request password recovery using an account email. \\
+\texttt{/reset-password} & GET, POST & Validate a recovery token and accept a new password. \\
+\texttt{/logout} & POST & End the user's authenticated session. \\
+\texttt{/dashboard} & GET & Show owned expenses, sort options, and amount-due totals. \\
+\texttt{/expenses/add} & GET, POST & Display form and create an expense. \\
+\texttt{/expenses/<id>/edit} & GET, POST & Load and update an owned expense. \\
+\texttt{/expenses/<id>/delete} & POST & Delete an owned expense after confirmation. \\
+\bottomrule
+\end{tabularx}
+
+\clearpage
+\subsection{Workflow of the System}
+\begin{enumerate}
+\item The user opens the welcome screen and logs in. If the password is forgotten, the user can request account recovery.
+\item After successful authentication, the server loads the user's expense list and current amount due.
+\item The user selects Add Expense and enters the name, price, amount due, due date, priority, and any website, phone number, or notes.
+\item The server validates the data. If the information is invalid, the form displays an error and permits correction.
+\item If the information is valid, the server inserts the expense into SQLite with the authenticated user's ID and returns the user to the dashboard.
+\item The dashboard retrieves only the user's records. It sorts by name, due date, or priority, and sums outstanding amounts for the current-month or current-year filter.
+\item The user can edit expense details or select an expense to delete. The server verifies ownership before any change, and the user confirms deletion before the expense list refreshes.
+\item When the user logs out, the session ends, but saved expenses remain in the database.
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[
+  flowstep/.style={draw,fill=designblue,rounded corners,
+    align=center,text width=1.55in,minimum height=0.42in,font=\small},
+  arrow/.style={-{Stealth[length=2mm]},thick},
+  node distance=0.35in and 0.4in
+]
+\node[flowstep] (login) {Welcome / log in};
+\node[flowstep,right=of login] (dash) {View dashboard};
+\node[flowstep,right=of dash] (add) {Enter expense};
+\node[flowstep,below=of add] (validate) {Validate input};
+\node[flowstep,below=of dash] (save) {Save to SQLite};
+\node[flowstep,below=of login] (updated) {Refresh dashboard};
+\node[flowstep,below=of validate] (error) {Display error};
+\draw[arrow] (login) -- (dash);
+\draw[arrow] (dash) -- (add);
+\draw[arrow] (add) -- (validate);
+\draw[arrow] (validate) -- node[above,font=\scriptsize]{Valid} (save);
+\draw[arrow] (save) -- (updated);
+\draw[arrow] (validate) -- node[right,font=\scriptsize]{Invalid} (error);
+\draw[arrow] (error.east) -- ++(0.25,0) |- (add.east);
+\end{tikzpicture}
+
+\small Figure 2. Adding an expense.
+\end{center}
+
+\subsection{Validation and Access Control}
+The proposed server validates required names, nonnegative price and outstanding amount, valid due dates, and priority values. It uses the authenticated account ID for every expense query, so users cannot access another person's records. Parameterized queries help prevent SQL injection. Data-changing requests use POST with CSRF protection; a public deployment should use HTTPS. Recovery should use expiring, single-use tokens delivered through a verified email channel; the exact email service remains to be selected.
+
+\clearpage
+\section{User Interface}
+\subsection{How to Use the System}
+\begin{tabularx}{\linewidth}{@{}p{1.45in}Y@{}}
+\toprule
+\textbf{Screen} & \textbf{User Interaction} \\
+\midrule
+Welcome & Display welcome screen and options to add or edit expenses, log in, or recover a forgotten password. \\
+Login / recovery & Enter credentials to access the dashboard, or select Forgot Password to request recovery. \\
+Dashboard & View the expense name, then due date, then amount owed in each row. Show the total due and sorting controls. \\
+Add Expense & Enter name, price, amount owed, select a due date from the calendar, and add priority, website, phone number, or notes as appropriate. \\
+Edit Expense & Select an existing record, update the expense details in the prefilled form, and save. \\
+Delete Expense & Select an expense from the list, confirm deletion in the prompt, and display the refreshed list. \\
+Sort / filter & Sort alphabetically, by due date, or by priority. Choose current-month or current-year total due. \\
+Logout & End the session and return to the login screen. \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Requirements Traceability}
+The proposed design addresses the six functional requirements in the supplied SRS.
+
+\begin{tabularx}{\linewidth}{@{}p{0.8in}Y@{}}
+\toprule
+\textbf{SRS ID} & \textbf{Corresponding Design} \\
+\midrule
+FR-01 & Add Expense form and validated record creation. \\
+FR-02 & Edit Expense form and owner-scoped record update. \\
+FR-03 & Expense selection, confirmation prompt, deletion, and refreshed list. \\
+FR-04 & Expense list with alphabetical, due date, and priority sorting. \\
+FR-05 & Current-month and current-year amount-due totals. \\
+FR-06 & Dashboard columns ordered as expense name, due date, and amount owed. \\
+\bottomrule
+\end{tabularx}
+
+\clearpage
+\subsection{Database Design and Explanation}
+SQLite is proposed as a relational database for Snapshot 1. The following schema is a proposed implementation of the SRS fields. The Users table stores account information, and the Expenses table stores each user's expense entries. Each expense is associated with one user through a foreign key.
+
+\subsubsection*{Users Table}
+\begin{tabularx}{\linewidth}{@{}p{1.65in}p{0.9in}Y@{}}
+\toprule
+\textbf{Field} & \textbf{Data Type} & \textbf{Description} \\
+\midrule
+\texttt{id} & INTEGER & Primary key; unique identifier for a user. \\
+\texttt{name} & TEXT & User's name. \\
+\texttt{email} & TEXT & Unique account email for login and password recovery. \\
+\texttt{phone} & TEXT & Optional account contact number. \\
+\texttt{password\_hash} & TEXT & Required salted password hash (not plaintext). \\
+\bottomrule
+\end{tabularx}
+
+\subsubsection*{Expenses Table}
+\begin{tabularx}{\linewidth}{@{}p{1.65in}p{0.9in}Y@{}}
+\toprule
+\textbf{Field} & \textbf{Data Type} & \textbf{Description} \\
+\midrule
+\texttt{id} & INTEGER & Primary key; unique identifier for an expense. \\
+\texttt{user\_id} & INTEGER & Required foreign key referencing Users.id. \\
+\texttt{name} & TEXT & Required expense name. \\
+\texttt{price\_cents} & INTEGER & Original expense price in cents. \\
+\texttt{amount\_due\_cents} & INTEGER & Outstanding balance in cents; zero if paid. \\
+\texttt{due\_date} & TEXT & Required due date in YYYY-MM-DD format. \\
+\texttt{priority} & INTEGER & Due priority: proposed 1 = high, 2 = medium, 3 = low. \\
+\texttt{website} & TEXT & Optional external website address. \\
+\texttt{phone} & TEXT & Optional expense contact phone number. \\
+\texttt{notes} & TEXT & Optional extra information. \\
+\bottomrule
+\end{tabularx}
+
+\clearpage
+\subsubsection{Database Relationships}
+\begin{center}
+\begin{tikzpicture}[
+  entity/.style={draw,fill=designblue,rounded corners,
+     text width=2.05in,align=left,inner sep=8pt},
+  node distance=1.15in
+]
+\node[entity] (users) {\textbf{Users}\\\rule{2.05in}{0.4pt}\\
+\texttt{id} (PK)\\\texttt{name}\\\texttt{email}\\\texttt{phone}\\\texttt{password\_hash}};
+\node[entity,right=of users] (expenses) {\textbf{Expenses}\\\rule{2.05in}{0.4pt}\\
+\texttt{id} (PK)\\\texttt{user\_id} (FK)\\\texttt{name}\\
+\texttt{price\_cents}\\\texttt{amount\_due\_cents}\\\texttt{due\_date}\\
+\texttt{priority}\\\texttt{website}\\\texttt{phone}\\\texttt{notes}};
+\draw[thick,-{Stealth[length=2mm]}] (users.east) -- node[above,font=\small]{1 to many} (expenses.west);
+\end{tikzpicture}
+
+\small Figure 3. Proposed entity relationship diagram.
+\end{center}
+
+One user may have zero or more expenses, but each expense belongs to exactly one user. A foreign key constraint enforces this relationship. The application should enable SQLite foreign key enforcement on each database connection. A unique email constraint prevents duplicate account email addresses. Password recovery may use a temporary token table. The final team design must confirm the delivery service and one-time token storage.
+
+Totals use the outstanding amount rather than the original expense price. For the proposed implementation, the monthly filter includes due dates within the current calendar month, and the yearly filter includes due dates within the current calendar year. The team should confirm whether the yearly total must also include overdue balances from prior years. Amounts are summed in cents and converted to dollars for display. When no expense matches the selected period, the total is zero. The expense list can be sorted by name, due date, or priority. Account and expense data are private to the owner. The welcome or account interface should explain what information is collected and how it is used, consistent with the SRS privacy and consent requirements.
+
+\section{Glossary}
+\begin{tabularx}{\linewidth}{@{}p{0.8in}Y@{}}
+\toprule
+\textbf{Acronym} & \textbf{Meaning} \\
+\midrule
+SDD & Software Design Document \\
+SRS & Software Requirements Specification \\
+FR & Functional Requirement \\
+ID & Identifier \\
+UI & User Interface \\
+API & Application Programming Interface \\
+DB & Database \\
+HTTP & Hypertext Transfer Protocol \\
+HTTPS & Hypertext Transfer Protocol Secure \\
+HTML & HyperText Markup Language \\
+CSS & Cascading Style Sheets \\
+SQL & Structured Query Language \\
+PK & Primary Key \\
+FK & Foreign Key \\
+CSRF & Cross-Site Request Forgery \\
+\bottomrule
+\end{tabularx}
+
+\section{References}
+\begin{enumerate}
+\item Expense Tracker Team, \textit{Expense Tracker Software Requirement Specification}, Group 3, dated December 9, 2026 (provided SRS).
+\item Python documentation: \url{https://docs.python.org/3/}
+\item Flask documentation: \url{https://flask.palletsprojects.com/}
+\item SQLite documentation: \url{https://www.sqlite.org/docs.html}
+\item MDN Web Docs: \url{https://developer.mozilla.org/}
+\end{enumerate}
+
+\end{document}
