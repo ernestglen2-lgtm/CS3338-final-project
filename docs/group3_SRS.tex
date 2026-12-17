@@ -1,0 +1,106 @@
+% Replace each \fillin{...} with your own text.
+% In tables, keep the & between columns and the \\ at the end of each row.
+% Set your submission date below. LaTeX builds the contents from your headings.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs,tabularx}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\fillin}[1]{\textit{[#1]}}
+\newcommand{\submissiondate}{December 10, 2026}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{1.55in}
+  {\LARGE\bfseries Software Requirement Specification\par}
+  \vspace{1.25em}
+  {\Large Expense Tracker\par}
+  \vspace{2em}
+  {\large Group 3\par}
+  {\large Cindy Valdez, Ernes Glenn, Jianhao Huang, and Luis Reyes\par}
+  \vspace{0.75em}
+  {\large \submissiondate\par}
+\end{titlepage}
+
+\renewcommand{\contentsname}{Table of Contents}
+\tableofcontents
+\clearpage
+
+\section{Version Description}
+
+% Add one row for each later revision.
+\begin{tabularx}{\linewidth}{@{}lYl@{}}
+  \toprule
+  \textbf{Version} & \textbf{Description of Changes} & \textbf{Date Added} \\
+  \midrule
+  0.1 & { Established ideas for Expense Tracker: Add expenses, Delete Expenses, Edit expenses }& {September 11, 2026} \\
+0.2 & {Established project Github} & {October 1, 2026} \\
+  0.3 & {Created a Jira Space to Organize tasks} & {October 7, 2026} \\
+  0.4 & {Created Docker documents} & {October 29, 2026} \\
+  0.5 & {Created a TestRail site for Expense Tracker project} & {November 12, 2026} \\
+  0.6 & {Created the Workflow Diagram} & {December 10, 2026} \\
+  1.0 & {Created test application for software} & {December 10, 2026} \\
+  \bottomrule
+\end{tabularx}
+
+\section{Introduction}
+
+\subsection{Purpose}
+{This document seeks to explain the intended audience of the expense tracker, the software overview of the system, external interface requirements such as the user interface and software interfaces. Legal and ethical considerations for the client are also stated and expanded upon, as well as user consent and the data protection which relates to the user's personal information and consent. The glossary also explains any acronyms used within the document.}
+
+\subsection{Intended Audience}
+{The audience intended for this document is the team creating this software as well as our instructor. People who need to keep track of their expenses, track total amount and when payments are due. The target audience is people who currently or will begin to pay expenses.}
+
+\subsection{Software Overview}
+{People have so many expenses to pay and will often have difficulty keeping track of every expense. This software aims to keep track of every expense, show the user the total amount due as well as when the payments are due}
+
+\section{External Interface Requirements}
+
+\subsection{User Interface}
+{The main screen will display a welcome screen and show options such as "add an expense", "edit expenses", "log in", "forgot password". The expense form will contain text fields for the name of the expense, the amount of the expense, the amount due, the website or phone number as well as a calendar drop down menu to select what day the expense is due. There is also a notes section if the user needs to add any more information about this expense.}
+
+% Write each requirement as a behavior you could test.
+% Consider which fields are required and what happens when the list is empty.
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+  \toprule
+  \textbf{ID} & \textbf{Requirement} \\
+  \midrule
+  FR-01 & {The user enters the name of the expense, the price, the amount due, when the amount is due, the external website address or phone number and any extra information that is needed.} \\
+  FR-02 & {The user can edit the name of the expense, the amount owed, when the expense is due, the external website address, the phone number and the extra information if filled out by the user.} \\
+  FR-03 & {The user selects the "delete an expense" option and it will take the user to a list of all current expenses entered by the user. The user then selects the expense to delete, which will prompt a message to the user which states "Delete selected expense(s): 'expense' ". The user selects yes and then the page will refresh to the updated list that no longer contains the deleted expense.} \\
+  FR-04 & {The expense list will contain all entered expenses made by the user. The list can be sorted alphabetically, by due date, or by priority.} \\
+  FR-05 & {Expenses will be counted towards the total depending on the filter selected by the user: total due during current month, total due at the end of the current year.} \\
+  FR-06 & {The due date entered by the user will appear on the right of the name of the expense and to the left of the amount owed.} \\
+  \bottomrule
+\end{tabularx}
+
+\subsection{Software Interfaces}
+{The application saves personal information within a database in which only the user can access. The app and the database exchange the following information: name, email address, phone number, amount owed, due dates and miscallaneous notes.}
+
+\section{Legal and Ethical Considerations}
+
+\subsection{Data Storage and Privacy}
+{The data stored is as follows: Name, Email address, phone number, web address, amount owed. The one who can access it is the user, as it will be hidden away from other users. Each user's personal information will be treated confidentially and not be available to the general public to avoid a breach of data. To access data, users must be logged into their respective accounts.}
+
+\subsection{User Consent and Data Protection}
+{Users will be notified about their data collection being saved to the system and how each piece of data is used to improve their experience. Personal information must be as accurately as possible to provide a positive service and experience to the user. }
+
+\section{Glossary}
+% Keep the acronyms that actually appear in your finished document.
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+  \toprule
+  \textbf{Acronym} & \textbf{Meaning} \\
+  \midrule
+  FR & Functional Requirement \\
+  ID & Identifier \\
+  app & Application \\
+  \bottomrule
+\end{tabularx}
+
+\end{document}
+
