@@ -1,0 +1,21 @@
+# Planned local development setup for the Expense Tracker.
+# Requires src/app.py, src/requirements.txt, and Flask configured
+# to read the SQLite database path from EXPENSE_DB_PATH.
+services:
+  web:
+    image: python:3.12-slim
+    working_dir: /app
+    command:
+      - sh
+      - -c
+      - python -m pip install -r requirements.txt && exec python -m flask --app app run --host=0.0.0.0 --port=5000
+    ports:
+      - "127.0.0.1:5000:5000"
+    environment:
+      EXPENSE_DB_PATH: /data/expenses.sqlite3
+    volumes:
+      - ./src:/app:ro
+      - expense_data:/data
+
+volumes:
+  expense_data:
