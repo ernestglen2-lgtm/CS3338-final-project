@@ -1,0 +1,69 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\title{Expense Tracker\\Design Specification}
+\author{Group 3}
+\date{[December 18, 2026]}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\section{Overview}
+The Expense Tracker helps users record expenses, keep track of due dates,
+and find company contact information. The user can also enter information such as the company's web address and phone number and any extra miscallaneous information that could be useful to know at a later time.
+
+
+
+\section{Pages and Interface Components}
+
+\subsection{Expense List}
+\begin{description}
+  \item[Purpose] Gives users one place to view their recorded expenses.
+  \item[What users see] Users will see a list of expenses (if expenses have been added previously) with their respective names, expense amount, company name and expected payment due date
+  \item[Actions] Add expenses; Allows a user to add an expense alongside with it's information (Name of expense, amount owed, date expense is owed, web address of the company, company phone number and any extra miscalleneous information can also be noted down.) Edit expense; Allows the user to make edits to any existing expense listed. Delete expense; allows the user to delete any previously entered expenses and information. 
+  \item[Empty state] There will be a line of text that says "No expenses logged" with a button below that directs the user to the Add Expense section.
+  \item[Navigation]  Users can reach this screen after entering their login username and password. 
+\end{description}
+
+\subsection{Add Expense Form}
+\begin{description}
+  \item[Purpose] Let users enter an expense and its associated information.
+  \item[Inputs] Expense amount, due date, company name, company website,
+    and company phone number.
+  \item[Actions] Save; when clicked all of the information logged into the form will be saved within the user's account. Cancel; when clicked will discard any information entered on the form and will return the user to the main page.
+  \item[Validation] The required values within the form will be the expense name, amount and when the expense is due. If any of those values is missing, the form will not be saved and will have a message pop up to inform the user, "Please fill in the required field: missing field name"
+  \item[After saving] After pressing the save button, a message will appear "Expense saved" and then send the user back to the Expense list.
+\end{description}
+
+% Copy this subsection for every other page, dialog, or component you use.
+\subsection{Edit Expense Form}
+\begin{description}
+  \item[Purpose] The user can edit expenses that have already been entered and saved in their account. Fields that can be edited are: Expense name, amount, expected payment date, web address, phone number and other misallenous information added
+  \item[What users see] The textboxes for fields such as Expense name, Expense amount, Web address, Phone number, Payment due date and miscallaneous are visible and can be edited.
+  \item[Actions] The user can click and type within each indicated text field to edit the information.
+  \item[Feedback] The screen shows success by showing a message, "Expense updated!". When an incorrect value is entered, the system will show the message, "Error! Value not accepted, please enter the correct value: Text/Number." An error will prompt the system to display the message: "Error! Please fill in the required fields!" when a required textbox has been left blank.
+  \item[Navigation] The user can access the Edit section by clicking on the 'Edit Expenses' button.
+\end{description}
+
+% Copy this subsection for every other page, dialog, or component you use.
+\subsection{Delete Expense Form}
+\begin{description}
+  \item[Purpose] The user can delete any expense that has been previously entered by the user.
+  \item[What users see] The user will see a list of all expenses that have been entered with their information available(Expense name, Amount owed, Payment due date, Web address and Phone number) and a selection box on the leftmost side of each row. Located on the far right will be an underlined "Delete" option where the user can click to delete that single selection. Before deleting the selection the screen will display "Are you sure you want to delete 'Expense name(s)'?"
+  \item[Actions] A user can select the leftmost selection box on the desired expense and select multiple boxes from multiple expenses to erase more than one selection. To delete a single expense listing, the user can select the "Delete" option on the rightmost side of the listing. Upon clicking the delete option, the system will display a message "Are you sure you want to delete 'Expense name(s)?'" which will then prompt the user to select from the options 'No' and 'Yes'.
+  \item[Feedback] When the entry has successfully been deleted the message "Success! Expense has been deleted!" will display. When an error has happened the message "Error, the expense could not be deleted, Reason: (reason for error)". If no selections have not been made then the delete option will not work.
+  \item[Navigation] The user will select the 'Delete Expense' button to lead them to the Delete Expense form. Once an item has been deleted the user will remain in the delete expense form if items still exist in the user's list, but if the list is empty it will show a message 'No expenses listed'.
+\end{description}
+
+\section{Supporting Components and Tools}
+% Repeat the subsection for each supporting component or tool in scope.
+\subsection{Expense Data Storage}
+\begin{description}
+  \item[Purpose] Store expense records so users can access and view them later.
+  \item[Data] The saved fields are: Expense Name, Amount owed, Payment due date, Web address and Phone number.
+  \item[Interaction] The system, database and user will read the data, and the user will update the data.
+\end{description}
+
+\end{document}
