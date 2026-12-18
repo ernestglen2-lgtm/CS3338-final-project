@@ -104,6 +104,7 @@ Authentication & Proposed: store salted password hashes, establish an authentica
 \texttt{/login} & GET, POST & Display login form and verify credentials. \\
 \texttt{/forgot-password} & GET, POST & Request password recovery using an account email. \\
 \texttt{/reset-password} & GET, POST & Validate a recovery token and accept a new password. \\
+\texttt{/edit-password} & GET, POST & Verify the current password and allow authenticated users to change their password. \\
 \texttt{/logout} & POST & End the user's authenticated session. \\
 \texttt{/dashboard} & GET & Show owned expenses, sort options, and amount-due totals. \\
 \texttt{/expenses/add} & GET, POST & Display form and create an expense. \\
@@ -150,7 +151,17 @@ Authentication & Proposed: store salted password hashes, establish an authentica
 
 \small Figure 2. Adding an expense.
 \end{center}
+\subsection{Edit Password Workflow (BT-3)}
 
+\begin{enumerate}
+\item The user logs into their existing account.
+\item The user selects the Edit Password option.
+\item The system requests and verifies the current password.
+\item If the password is incorrect, the system displays an error and allows the user to retry.
+\item If authentication succeeds, the user enters and confirms a new password.
+\item The system validates the new password and securely updates the stored password hash.
+\item The system displays a successful password change message.
+\end{enumerate}
 \subsection{Validation and Access Control}
 The proposed server validates required names, nonnegative price and outstanding amount, valid due dates, and priority values. It uses the authenticated account ID for every expense query, so users cannot access another person's records. Parameterized queries help prevent SQL injection. Data-changing requests use POST with CSRF protection; a public deployment should use HTTPS. Recovery should use expiring, single-use tokens delivered through a verified email channel; the exact email service remains to be selected.
 
@@ -163,6 +174,7 @@ The proposed server validates required names, nonnegative price and outstanding 
 \midrule
 Welcome & Display welcome screen and options to add or edit expenses, log in, or recover a forgotten password. \\
 Login / recovery & Enter credentials to access the dashboard, or select Forgot Password to request recovery. \\
+Edit Password & Enter the current password, verify authentication, enter and confirm a new password, and display a confirmation or error message. \\
 Dashboard & View the expense name, then due date, then amount owed in each row. Show the total due and sorting controls. \\
 Add Expense & Enter name, price, amount owed, select a due date from the calendar, and add priority, website, phone number, or notes as appropriate. \\
 Edit Expense & Select an existing record, update the expense details in the prefilled form, and save. \\
@@ -173,7 +185,7 @@ Logout & End the session and return to the login screen. \\
 \end{tabularx}
 
 \subsection{Requirements Traceability}
-The proposed design addresses the six functional requirements in the supplied SRS.
+The proposed design addresses the seven functional requirements in the supplied SRS.
 
 \begin{tabularx}{\linewidth}{@{}p{0.8in}Y@{}}
 \toprule
@@ -185,6 +197,7 @@ FR-03 & Expense selection, confirmation prompt, deletion, and refreshed list. \\
 FR-04 & Expense list with alphabetical, due date, and priority sorting. \\
 FR-05 & Current-month and current-year amount-due totals. \\
 FR-06 & Dashboard columns ordered as expense name, due date, and amount owed. \\
+FR-07 & Edit Password form, current password verification, new password validation, and secure password hash update. \\
 \bottomrule
 \end{tabularx}
 
