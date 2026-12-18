@@ -165,6 +165,16 @@ Authentication & Proposed: store salted password hashes, establish an authentica
 \subsection{Validation and Access Control}
 The proposed server validates required names, nonnegative price and outstanding amount, valid due dates, and priority values. It uses the authenticated account ID for every expense query, so users cannot access another person's records. Parameterized queries help prevent SQL injection. Data-changing requests use POST with CSRF protection; a public deployment should use HTTPS. Recovery should use expiring, single-use tokens delivered through a verified email channel; the exact email service remains to be selected.
 
+\subsection{Login Rejected(BT-2)}
+\begin{enumerate}
+\item When the user tries to log in, the username and password they entered are sent to the server.
+\item The server checks to find a username corresponding to the one the user entered.
+\item If there is no corresponding username, the login is rejected, and the user is sent an inncorect username message.
+\item If there is a corresponding username, the server then checks the password associated with said username against the password sent by the user.
+\item If the password input by the user does not match the password associated with the username, the login is rejected and the user is sent an incorrect password message.
+\item If the password input and the password in the server match, the login is sucessful and the user is logged in.
+\end{enumerate}
+
 \clearpage
 \section{User Interface}
 \subsection{How to Use the System}
