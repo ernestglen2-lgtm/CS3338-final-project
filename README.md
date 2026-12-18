@@ -8,4 +8,6 @@ Allows user to view monthly totals due
 Allows user to view and save due dates for expenses
 #Goals/Reasons your Software matters The goal of this application is to track expenses and the additional information associated with them such as due date, name of the company, web address and phone number all within one space. The user will be able to access all of their expenses within in one space which makes it convenient for the user to keep track of their expenses.
 
-#How to download/access Access through Github files
+#How to download/access 
+
+Access through Github files
