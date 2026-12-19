@@ -1,0 +1,90 @@
+\documentclass[11pt,letterpaper,landscape]{article}
+\usepackage[margin=0.7in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\definecolor{designblue}{HTML}{E9F0F8}
+\definecolor{datagreen}{HTML}{E8F3E8}
+\definecolor{extgray}{HTML}{F2F2F2}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries Expense Tracker: High-Level Workflow\par}
+  \vspace{2pt}
+  {\large Group 3 \quad|\quad CS 3338 \quad|\quad December 18, 2026\par}
+\end{center}
+
+\vspace{0.35in}
+
+\begin{center}
+\begin{tikzpicture}[
+  comp/.style={draw,rounded corners,thick,fill=designblue,align=center,
+    text width=2.1in,minimum height=1.35in,font=\small},
+  data/.style={comp,fill=datagreen},
+  ext/.style={comp,dashed,fill=extgray,minimum height=0.8in},
+  flow/.style={-{Stealth[length=2.5mm]},thick},
+  lab/.style={font=\scriptsize,align=center,text width=1.15in,fill=white,inner sep=1pt},
+  note/.style={font=\scriptsize\itshape,align=center,text width=2.1in},
+  zone/.style={draw,dashed,rounded corners,thick,gray,inner sep=0.2in}
+]
+\node[comp] (user) {\textbf{User}\\[2pt]Web browser\\HTML and CSS pages\\(welcome, login, dashboard,\\add, edit, and delete forms)};
+\node[comp,right=1.3in of user] (app) {\textbf{Flask application}\\[2pt]container \texttt{web} (\texttt{python:3.12-slim})\\2~~verify the login session\\3~~validate input and CSRF token};
+\node[data,right=1.3in of app] (db) {\textbf{SQLite database}\\[2pt]Users and Expenses tables\\\texttt{/data/expenses.sqlite3}\\Docker volume \texttt{expense\_data}};
+\node[ext,below=0.8in of app] (mail) {\textbf{Email service}\\(external, used only for\\password recovery)};
+
+\node[note,below=4pt of user] {Sees only its own expenses;\\never connects to the database directly};
+\node[note,below=4pt of db] (dbnote) {Reachable only from the \texttt{web} container;\\no database port is published};
+
+\begin{scope}[on background layer]
+  \node[zone,fit=(app)(db)(dbnote)] (host) {};
+\end{scope}
+\node[font=\scriptsize\bfseries,anchor=south west] at (host.north west) {Docker host (\texttt{docker compose}); the app is published on \texttt{127.0.0.1:5000}};
+
+\draw[flow] ([yshift=0.3in]user.east) -- node[lab,above=1pt]{1~~HTTP(S) request} ([yshift=0.3in]app.west);
+\draw[flow] ([yshift=-0.3in]app.west) -- node[lab,below=1pt]{6~~HTML page} ([yshift=-0.3in]user.east);
+\draw[flow] ([yshift=0.3in]app.east) -- node[lab,above=1pt]{4~~parameterized SQL} ([yshift=0.3in]db.west);
+\draw[flow] ([yshift=-0.3in]db.west) -- node[lab,below=1pt]{5~~rows or write result} ([yshift=-0.3in]app.east);
+\draw[flow,dashed] (app.south) -- node[lab,right=3pt]{7~~recovery email with one-time link} (mail.north);
+\end{tikzpicture}
+
+\vspace{0.25in}
+\small Solid arrows: normal request and response flow. Dashed arrow: optional step for a forgotten password. Numbers match the steps on the next page.
+\end{center}
+
+\clearpage
+
+\section*{How the Workflow Runs}
+\begin{enumerate}
+  \item The user opens the application in a web browser and sends a request: opening a page, or submitting the login, add, edit, delete, search, or password form.
+  \item Flask checks the user's login session. A request from a user who is not signed in is sent to the login page.
+  \item Flask validates the input: required fields, nonnegative amounts, valid due dates, and a CSRF token on every request that changes data.
+  \item Flask sends a parameterized SQL statement to SQLite. Every expense query includes the signed-in user's ID.
+  \item SQLite returns the matching rows, or confirms that the insert, update, or delete succeeded.
+  \item Flask builds the HTML page (expense list, totals due, and any confirmation or error message) and returns it to the browser.
+  \item For a forgotten password, Flask sends a one-time recovery link to the account's email address through an external email service.
+\end{enumerate}
+
+\section*{What Has Access to What}
+\begin{tabularx}{\linewidth}{@{}p{1.9in}YY@{}}
+  \toprule
+  \textbf{Component} & \textbf{Access} & \textbf{Protection} \\
+  \midrule
+  Web browser (user) & The pages and forms that Flask serves. & No direct database connection; a login session is required for every expense page. \\
+  Flask application (\texttt{web} container) & Reads and writes the SQLite database; sends recovery emails. & Parameterized SQL, a user-ID filter on every expense query, salted password hashes, and CSRF tokens. \\
+  SQLite database (\texttt{expense\_data} volume) & Stores user accounts and expenses. & Reachable only from the \texttt{web} container; no database port is published. \\
+  Email service & Receives the recovery message (the account email and a one-time link). & Never receives expense data. \\
+  Docker host and developers & Can start and stop the containers and reach the volume. & Passwords are stored as salted hashes, not as plain text. \\
+  \bottomrule
+\end{tabularx}
+
+\end{document}

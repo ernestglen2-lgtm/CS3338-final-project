@@ -1,0 +1,138 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs,tabularx,array}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\renewcommand{\arraystretch}{1.2}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\submissiondate}{December 18, 2026}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{1.55in}
+  {\LARGE\bfseries Snapshot Objectives\par}
+  \vspace{1.25em}
+  {\Large Expense Tracker\par}
+  \vspace{2em}
+  {\large Group 3\par}
+  {\large Cindy Valdez, Ernes Glenn, Jianhao Huang, and Luis Reyes\par}
+  \vspace{0.75em}
+  {\large \submissiondate\par}
+\end{titlepage}
+
+\renewcommand{\contentsname}{Table of Contents}
+\tableofcontents
+\clearpage
+
+\section{Version Description}
+
+\begin{tabularx}{\linewidth}{@{}lYl@{}}
+  \toprule
+  \textbf{Version} & \textbf{Description of Changes} & \textbf{Date Added} \\
+  \midrule
+  1.0 & Objectives listed for Snapshots 1 through 4. & December 18, 2026 \\
+  \bottomrule
+\end{tabularx}
+
+\section{Snapshot Overview}
+
+The Expense Tracker was built in four snapshots. Each snapshot updated the
+Software Requirement Specification (SRS) and Software Design Document (SDD),
+and Snapshots 2, 3, and 4 each ended with a TestRail test run and report.
+
+\begin{tabularx}{\linewidth}{@{}p{0.75in}p{1.05in}Yp{0.95in}p{1.1in}@{}}
+  \toprule
+  \textbf{Snapshot} & \textbf{Date} & \textbf{Focus} & \textbf{SDD} & \textbf{TestRail Report} \\
+  \midrule
+  1 & Dec. 10, 2026 & Requirements and design baseline & v1.0 & Not required \\
+  2 & Dec. 12, 2026 & Bug fixes to Snapshot 1 & v1.1 & Snapshot 2 report \\
+  3 & Dec. 18, 2026 & New features, including expense search & v1.2 & Snapshot 3 report \\
+  4 & Dec. 18, 2026 (final) & Final documentation and delivery & Final revision & Snapshot 4 report \\
+  \bottomrule
+\end{tabularx}
+
+\section{Snapshot 1: Requirements and Design Baseline}
+
+\textbf{Date:} December 10, 2026. \textbf{Document revisions:} SRS v1.0 and SDD v1.0.
+
+\subsection*{Objectives}
+\begin{enumerate}
+  \item Define the problem the Expense Tracker solves, its intended audience, and its scope in the SRS.
+  \item Specify functional requirements FR-01 through FR-07: add, edit, and delete expenses; sort the expense list; view totals due; show the due date beside each expense; and change a password.
+  \item Document the legal and ethical considerations: data storage and privacy, user consent, and data protection.
+  \item Design the three-layer architecture (web browser, Flask server, SQLite database), the application routes, the workflow, and the validation and access-control rules in the SDD.
+  \item Design the database with a Users table and an Expenses table in a one-to-many relationship.
+  \item Set up the project tools: the GitHub repository, the Jira board, the Docker documents, and the TestRail project.
+  \item Create the high-level workflow diagram.
+\end{enumerate}
+
+\subsection*{Deliverables}
+\begin{itemize}
+  \item Software Requirement Specification v1.0
+  \item Software Design Document v1.0
+  \item Workflow diagram
+\end{itemize}
+
+\section{Snapshot 2: Bug Fixes}
+
+\textbf{Date:} December 12, 2026. \textbf{Document revisions:} SDD v1.1.
+
+\subsection*{Objectives}
+\begin{enumerate}
+  \item Fix the defects and inconsistencies found in the Snapshot 1 design.
+  \item Update the SRS and SDD so the requirements, the design, and the traceability table stay aligned.
+  \item Run the Snapshot 2 TestRail test run against the Snapshot 1 requirements and record the results in a report.
+\end{enumerate}
+
+\subsection*{Deliverables}
+\begin{itemize}
+  \item Software Design Document v1.1
+  \item TestRail report for Snapshot 2
+\end{itemize}
+
+\section{Snapshot 3: New Features}
+
+\textbf{Date:} December 18, 2026. \textbf{Document revisions:} SDD v1.2.
+
+\subsection*{Objectives}
+\begin{enumerate}
+  \item Add new features, including searching through a user's expenses.
+  \item Update the SRS and SDD to describe the new features and connect each one to a requirement and a test case.
+  \item Run the Snapshot 3 TestRail test run: test the new features and re-test the Snapshot 2 fixes.
+\end{enumerate}
+
+\subsection*{Deliverables}
+\begin{itemize}
+  \item Software Design Document v1.2
+  \item TestRail report for Snapshot 3
+\end{itemize}
+
+\section{Snapshot 4: Final Documentation and Delivery}
+
+\textbf{Date:} December 18, 2026 (final submission).
+
+\subsection*{Objectives}
+\begin{enumerate}
+  \item Finalize and reconcile the SRS, SDD, and Design Specification so all three agree on the requirements, data fields, and workflows.
+  \item Complete the Design Specification: every page and component, plus the packages, dependencies, and libraries the Docker container needs.
+  \item Complete the README and user manual, including the Jira link, the objective breakdown, and how to download and run the project.
+  \item Finalize the high-level workflow diagram showing how a user reaches the software, where the data goes, and what has access to it.
+  \item Run the Snapshot 4 TestRail test run and record the final results in a report.
+  \item Record the 10 to 15 minute group presentation, upload it to YouTube, and submit the GitHub repository link and the video link.
+\end{enumerate}
+
+\subsection*{Deliverables}
+\begin{itemize}
+  \item Final SRS and SDD
+  \item Design Specification, README and user manual, and workflow diagram
+  \item TestRail report for Snapshot 4
+  \item Presentation video and GitHub repository link
+\end{itemize}
+
+\end{document}
